@@ -1,0 +1,24 @@
+name: diag2
+
+on:
+  workflow_dispatch:
+
+jobs:
+  diag2:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe 3102616 download variants
+        run: |
+          set +e
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+          for u in \
+            "https://civitai.com/api/download/models/3102616" \
+            "https://civitai.com/api/download/models/3102616?fileId=2982439" \
+            "https://civitai.com/api/download/models/3102616?type=Model" \
+            "https://civitai.com/api/download/models/2754508?modelVersionId=3102616" ; do
+            echo "=== $u"
+            curl -sS -L -A "$UA" -o /tmp/body.bin -w "code=%{http_code} size=%{size_download} final=%{url_effective}\n" "$u"
+            echo "--- body head ---"
+            head -c 300 /tmp/body.bin | tr '\n' ' '
+            echo
+          done
